@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radha Pathology</title>
+<meta name="claude:search" content="A pathology lab website in Hindi and English with a scroll-driven 3D story. Six colour-coded blood tubes circle the lab name; one leaves the ring and goes through labelling, filling, mixing or centrifuge, testing and a report. The visitor picks a CBC or thyroid tube, and page colours follow its cap. A tube colour guide, test list and address follow. Built with Three.js.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#1d1a12;--red:#b3121d;--sun:#ffc72e;--disp:'Baloo 2','Nirmala UI',sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 'Mukta','Nirmala UI',sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2,h3{font-family:var(--disp);line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,52px);font-weight:800}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.w{width:min(1240px,100% - 40px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:8px 22px;border-radius:12px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:700;text-decoration:none}
+.btn.o{background:none;border-color:currentColor;color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;display:block}
+.top{position:fixed;inset:0 0 auto;z-index:5;color:var(--ink);transition:color .3s}
+.top.lt{color:#fff}.top.solid{background:#fff;color:var(--ink)}
+.top .w{display:flex;align-items:center;gap:24px;min-height:64px}
+.top b{font:800 24px/1.1 var(--disp);margin-right:auto}
+.top a{text-decoration:none;font-weight:600;padding-block:10px}.top a:hover{text-decoration:underline;text-underline-offset:5px}
+.lang{display:flex;border:2px solid currentColor;border-radius:12px;overflow:hidden}
+.lang button{border:0;background:none;min-height:42px;padding:2px 12px;font-weight:700;font-size:15px}
+.lang button[aria-pressed=true]{background:var(--red);color:#fff}
+.bar{position:fixed;right:14px;top:50%;translate:0 -50%;width:14px;height:34vh;border:2px solid #1d1a12;border-radius:3px 3px 9px 9px;background:#ffffffb0;overflow:hidden;z-index:4}
+.bar i{position:absolute;inset:0;background:#a10f1e;transform-origin:bottom;transform:scaleY(0)}
+.st{height:270vh;position:relative}
+#s0{height:180vh}#s1,#s3{height:330vh}#s6{height:500vh}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pick button{display:flex;align-items:center;gap:9px;min-height:46px;padding:4px 14px 4px 9px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-weight:700}
+.pick i{width:24px;height:24px;border-radius:50%;background:var(--c)}.pick button[aria-pressed=true]{background:var(--c);box-shadow:0 4px 0 var(--ink)}
+.pin .ask{margin-top:18px;font-size:17px;font-weight:700}#cnt{display:block;font:800 46px/1.1 var(--disp);margin-top:12px}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;pointer-events:none}
+.pin .w>div{width:min(350px,32vw)}
+.pin :is(a,button){pointer-events:auto}
+.pin p{font-size:20px;line-height:1.5}
+.pin .tip{margin-top:16px;padding-top:14px;border-top:2px solid currentColor;font-size:17px;font-weight:600}
+#s4{color:#fff}
+.gl .st :is(h1,h2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.caps{display:flex;gap:7px;margin-top:18px;flex-wrap:wrap}
+.caps button{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--c);transition:transform .2s}
+.caps button[aria-pressed=true]{transform:translateY(-6px);box-shadow:0 6px 0 var(--ink)}
+#info{min-height:128px}#info b{display:block;font:800 29px/1.15 var(--disp);margin-bottom:6px}
+@media(max-width:760px){
+ .top a{display:none}.top b{font-size:21px}
+ .pin{align-items:flex-end;padding-bottom:26px}
+ .pin .w>div{width:auto;padding-right:26px}
+ .pin p{font-size:17px;line-height:1.45}.pin .tip{font-size:15.5px;margin-top:10px;padding-top:9px}
+ .row{margin-top:14px;gap:9px}.pin .ask{margin-top:9px}#cnt{font-size:32px;margin-top:4px}#s0 .row{display:none}.btn{padding:6px 16px}
+ .bar{right:3px;width:9px;height:26vh;top:40%}
+ .caps{margin-top:10px}.caps button{width:40px;height:44px;border-radius:20px}#info{min-height:104px}#info b{font-size:24px}
+}
+</style>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="top" id="top"><div class="w"><b data-en="Radha Pathology">राधा पैथोलॉजी</b>
+<a href="#s1" data-en="Process">प्रक्रिया</a><a href="#tests" data-en="Tests">जाँचें</a><a href="#contact" data-en="Address">पता</a>
+<div class="lang" role="group" aria-label="भाषा / Language"><button id="lhi" lang="hi">हिन्दी</button><button id="len" lang="en">English</button></div></div></header>
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+<main>
+<section class="st" id="s0"><div class="pin"><div class="w"><div>
+<h1 data-en="Radha Pathology">राधा पैथोलॉजी</h1>
+<p data-en="A pathology lab in Bathua, Mirzapur. The cap colour tells which test a tube is for.">बथुआ, मिर्ज़ापुर की पैथोलॉजी लैब। ढक्कन का रंग बताता है कि ट्यूब किस जाँच की है।</p>
+<p class="ask" data-en="Pick a tube and scroll to follow it">एक ट्यूब चुनें और स्क्रोल करके उसका सफ़र देखें</p>
+<div class="pick"><button id="go0" style="--c:#b48be4"><i></i><span>CBC</span></button><button id="go2" style="--c:#f7c034"><i></i><span data-en="Thyroid">थायरॉइड</span></button></div>
+<div class="row"><a class="btn" href="#tests" data-en="See tests">जाँचें देखें</a><a class="btn o" href="#contact" data-en="Find the lab">लैब का पता</a></div>
+</div></div></div></section>
+
+<section class="st" id="s1"><div class="pin"><div class="w"><div>
+<h2 data-en="Name and label">नाम और लेबल</h2>
+<p data-en="Your name, test and number are printed on a label. It goes on your tube, and the barcode is scanned.">लेबल पर आपका नाम, जाँच और नंबर छपता है। वह आपकी ट्यूब पर लगता है और बारकोड स्कैन होता है।</p>
+<p class="tip" data-en="Check your name on the tube before you leave.">जाने से पहले ट्यूब पर अपना नाम देख लें।</p>
+</div></div></div></section>
+
+<section class="st" id="s2"><div class="pin"><div class="w"><div>
+<h2 data-en="Taking the sample">सैंपल लेना</h2>
+<p data-en="The tube has a vacuum inside. Blood flows in by itself through a thin line, and the cap stays closed.">ट्यूब के अंदर वैक्यूम होता है। खून पतली नली से अपने आप आता है और ढक्कन बंद ही रहता है।</p>
+<p class="tip" data-v="0" data-en="A CBC tube is filled up to its mark, so the blood and EDTA stay in the right proportion.">CBC की ट्यूब निशान तक भरी जाती है, ताकि खून और EDTA की मात्रा सही रहे।</p>
+<p class="tip" data-v="2" data-en="If you take thyroid medicine, tell the staff before giving the sample.">थायरॉइड की दवा लेते हों तो सैंपल देने से पहले बता दें।</p>
+</div></div></div></section>
+
+<section class="st" id="s3"><div class="pin"><div class="w"><div data-v="0">
+<h2 data-en="Mixing">मिलाना</h2>
+<p data-en="The tube is gently turned upside down 8 times. The EDTA mixes in and the blood does not clot.">ट्यूब को धीरे-धीरे 8 बार उलटा-सीधा किया जाता है। इससे EDTA मिल जाता है और खून जमता नहीं।</p>
+<b id="cnt" aria-hidden="true">0 / 8</b>
+<p class="tip" data-en="A CBC tube is not spun in a centrifuge. The test needs whole blood.">CBC की ट्यूब मशीन में नहीं घुमाई जाती। इस जाँच में पूरा खून चाहिए।</p></div>
+<div data-v="2"><h2 data-en="Centrifuge">सेंट्रीफ्यूज</h2>
+<p data-en="Once the blood has clotted, the tube spins fast. Red cells go down, serum rises, and the gel keeps them apart.">खून जमने के बाद ट्यूब तेज़ी से घूमती है। लाल कोशिकाएँ नीचे जाती हैं, सीरम ऊपर आता है और जेल दोनों को अलग रखता है।</p>
+<p class="tip" data-en="The second tube only balances the machine.">दूसरी ट्यूब सिर्फ़ मशीन का संतुलन रखती है।</p>
+</div></div></div></section>
+
+<section class="st" id="s4"><div class="pin"><div class="w"><div data-v="0">
+<h2 data-en="Counting cells">कोशिकाओं की गिनती</h2>
+<p data-en="Cells pass one by one through a tiny opening. The machine counts red cells, white cells and platelets separately.">कोशिकाएँ एक-एक करके छोटे छेद से निकलती हैं। मशीन लाल, सफ़ेद और प्लेटलेट को अलग-अलग गिनती है।</p>
+<p class="tip" data-en="Red cells carry oxygen, white cells fight infection, platelets stop bleeding.">लाल कोशिका ऑक्सीजन पहुँचाती है, सफ़ेद संक्रमण से लड़ती है, प्लेटलेट खून रोकती है।</p></div>
+<div data-v="2"><h2 data-en="Measuring hormones">हार्मोन की नाप</h2>
+<p data-en="A little serum goes into three cups. A chemical makes each one glow, and the light shows how much hormone is there.">थोड़ा सीरम तीन कप में जाता है। केमिकल से उनमें रोशनी बनती है, और रोशनी से हार्मोन की मात्रा पता चलती है।</p>
+<p class="tip" data-en="The three cups are for T3, T4 and TSH.">तीन कप T3, T4 और TSH के लिए हैं।</p>
+</div></div></div></section>
+
+<section class="st" id="s5"><div class="pin"><div class="w"><div>
+<h2 data-en="Your report">आपकी रिपोर्ट</h2>
+<p data-en="Each result is printed beside its normal range, so you can see what is high or low.">हर नतीजे के साथ उसकी सामान्य सीमा लिखी होती है, जिससे पता चले कि क्या कम या ज़्यादा है।</p>
+<p class="tip" data-en="Show the report to your doctor. Treatment is their decision.">रिपोर्ट अपने डॉक्टर को दिखाएँ। इलाज वही तय करेंगे।</p>
+</div></div></div></section>
+
+<section class="st" id="s6"><div class="pin"><div class="w"><div>
+<h2 data-en="Which tube, which test?">कौन-सी ट्यूब, कौन-सी जाँच?</h2>
+<p id="info"></p><div class="caps" id="caps"></div>
+</div></div></div></section>
+</main>
+
+<style>
+.band{position:relative;padding-block:clamp(56px,8vw,104px)}
+#tests{background:#fff}
+.hd{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:end;justify-content:space-between}.hd p{max-width:44ch}
+#list{list-style:none;margin-top:36px;display:grid;gap:24px 22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+#list li{padding:0 18px 20px;background:#fff1c9;border-radius:12px 12px 36px 36px;overflow:hidden;transition:transform .25s}
+#list li:hover{transform:translateY(-6px)}
+#list li::before{content:"";display:block;height:38px;margin:0 -18px 16px;background:repeating-linear-gradient(90deg,#0000 0 9px,#0002 9px 11px),var(--c)}
+#list h3{font-size:22px}#list em{font-style:normal;font-weight:700;display:block;margin-top:8px}
+.note{margin-top:30px;font-size:15px}
+#contact{background:var(--red);color:#fff}
+#contact .w{display:grid;grid-template-columns:1.3fr 1fr;gap:40px 70px;align-items:end}
+address{font:700 clamp(26px,3.5vw,40px)/1.25 var(--disp);margin-top:14px}
+#contact .btn{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+dl{margin:0}dl div{border-top:1px solid #ffffff70;padding:14px 0}dt{font-size:15px;color:#ffe3d8}dd{margin:0;font-size:21px;font-weight:700}
+footer{position:relative;background:var(--ink);color:#fff;padding:22px 0 28px;font-size:15px}
+@media(max-width:760px){#contact .w{grid-template-columns:1fr}}
+</style>
+<section class="band" id="tests"><div class="w">
+<div class="hd"><h2 data-en="Tests and how to prepare">जाँचें और तैयारी</h2><p data-en="If your doctor has told you something different, follow the doctor.">डॉक्टर ने कुछ अलग बताया हो तो उनकी बात मानें।</p></div>
+<ul id="list"></ul>
+<p class="note" data-en="This is a sample list. The lab’s actual tests will go here.">यह सूची नमूना है। लैब में होने वाली असली जाँचें यहाँ लिखी जाएँगी।</p>
+</div></section>
+<section class="band" id="contact"><div class="w">
+<div><h2 data-en="Visit the lab">लैब पर आएँ</h2><address data-en="Radha Pathology, Bathua,<br>Mirzapur 231001">राधा पैथोलॉजी, बथुआ,<br>मिर्ज़ापुर 231001</address>
+<div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Bathua%2C%20Mirzapur%20231001" target="_blank" rel="noopener" data-en="Open in Google Maps">Google Maps पर देखें</a><a class="btn" id="wa" hidden>WhatsApp</a></div></div>
+<dl><div><dt data-en="Proprietor">प्रोपराइटर</dt><dd data-en="Bablu Bind">बबलू बिंद</dd></div>
+<div><dt data-en="Phone">फ़ोन</dt><dd id="ph" data-en="Number to be added">नंबर यहाँ जुड़ेगा</dd></div>
+<div><dt data-en="Opening hours">खुलने का समय</dt><dd id="hr" data-en="Hours to be added">समय यहाँ जुड़ेगा</dd></div></dl>
+</div></section>
+<footer><div class="w" data-en="Radha Pathology, Bathua, Mirzapur 231001">राधा पैथोलॉजी, बथुआ, मिर्ज़ापुर 231001</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+/* ====== YAHAN APNI JAANKARI BHAREIN ====== */
+const PHONE='';                 // jaise '9876543210'
+const HOURS={hi:'',en:''};      // jaise {hi:'सुबह 8 से शाम 7 बजे', en:'8 am to 7 pm'}
+const TESTS=[ // rang, Hindi [naam, kya pata chalta hai, taiyari], English [same]
+ ['#a678d8',['CBC (पूरा ब्लड काउंट)','हीमोग्लोबिन, संक्रमण और प्लेटलेट','खाली पेट ज़रूरी नहीं'],['CBC (complete blood count)','Haemoglobin, infection and platelets','No fasting needed']],
+ ['#8d9296',['ब्लड शुगर','डायबिटीज़ की जाँच','फास्टिंग के लिए 8 घंटे खाली पेट'],['Blood sugar','Checks for diabetes','Fast for 8 hours for the fasting test']],
+ ['#a678d8',['HbA1c','पिछले 2 से 3 महीने की औसत शुगर','खाली पेट ज़रूरी नहीं'],['HbA1c','Average sugar over 2 to 3 months','No fasting needed']],
+ ['#f0b21f',['थायरॉइड (T3, T4, TSH)','थायरॉइड ग्रंथि का काम','दवा लेते हों तो पहले बताएँ'],['Thyroid (T3, T4, TSH)','How the thyroid gland is working','Tell us if you take thyroid medicine']],
+ ['#f0b21f',['लिवर (LFT)','बिलीरुबिन और लिवर एंजाइम','डॉक्टर के बताए अनुसार'],['Liver (LFT)','Bilirubin and liver enzymes','As your doctor advises']],
+ ['#f0b21f',['किडनी (KFT)','यूरिया और क्रिएटिनिन','डॉक्टर के बताए अनुसार'],['Kidney (KFT)','Urea and creatinine','As your doctor advises']],
+ ['#f0b21f',['लिपिड प्रोफ़ाइल','कोलेस्ट्रॉल और ट्राइग्लिसराइड','अक्सर 9 से 12 घंटे खाली पेट'],['Lipid profile','Cholesterol and triglycerides','Often 9 to 12 hours of fasting']],
+ ['#e3d5ae',['पेशाब की जाँच','संक्रमण, शुगर और प्रोटीन','साफ़ डिब्बे में बीच की धार'],['Urine test','Infection, sugar and protein','Mid-stream sample in a clean container']]
+];
+const TUBES=[ // dhakkan, background, Hindi, English
+ ['#a678d8','#cdb0f3',['बैंगनी (EDTA)','CBC और HbA1c। इसमें खून जमता नहीं।'],['Lavender (EDTA)','CBC and HbA1c. Keeps the blood from clotting.']],
+ ['#d8202c','#ff8b78',['लाल','सीरम वाली जाँचें। इसमें खून को जमने दिया जाता है।'],['Red','Serum tests. The blood is allowed to clot.']],
+ ['#f0b21f','#ffd866',['पीला (जेल)','थायरॉइड, लिवर, किडनी और लिपिड।'],['Yellow (gel)','Thyroid, liver, kidney and lipid tests.']],
+ ['#7f858a','#cfd3d5',['स्लेटी (फ्लोराइड)','ब्लड शुगर। शुगर को घटने से बचाता है।'],['Grey (fluoride)','Blood sugar. Stops the sugar level from dropping.']],
+ ['#4fa9e0','#9bd9f9',['आसमानी (साइट्रेट)','PT/INR, यानी खून जमने में लगने वाला समय।'],['Light blue (citrate)','PT/INR, the time blood takes to clot.']],
+ ['#2b2b2e','#f6e7c4',['काला (साइट्रेट)','ESR, यानी शरीर में सूजन का संकेत।'],['Black (citrate)','ESR, a sign of inflammation in the body.']]
+];
+const TITLE=(i,h)=>[h?'राधा\nपैथोलॉजी':'Radha\nPathology',h?'नाम और लेबल':'Name and label',h?'सैंपल लेना':'Taking the sample',ST?(h?'सेंट्रीफ्यूज':'Centrifuge'):(h?'मिलाना':'Mixing'),ST?(h?'हार्मोन की नाप':'Measuring hormones'):(h?'कोशिकाओं की गिनती':'Counting cells'),h?'आपकी रिपोर्ट':'Your report',h?'रंग पहचानें':'Know the colours'][i];
+// Background: chuni hui tube ke dhakkan ke rang se
+const PAL={0:['#ffffff','#dcc8f7','#f4edfd','#c4a2ef','#2b1046','#dcc8f7'],2:['#ffffff','#ffe08c','#fff6d9','#ffcb45','#2f2208','#ffe08c']};
+let ST=0,BG=PAL[0]; // ST: kahani wali tube (0 = CBC, 2 = Thyroid)
+
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],N=6,TAU=Math.PI*2;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(x,a=0,b=1)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+let lang='hi',pick=-1,onLang=()=>{};
+try{lang=localStorage.getItem('rp-lang')==='en'?'en':'hi'}catch{}
+$('caps').innerHTML=TUBES.map((t,i)=>`<button id="cap${i}" style="--c:${t[0]}"></button>`).join('');
+all('[data-en]').forEach(e=>e.dataset.hi=e.innerHTML);
+const L=t=>t[lang==='hi'?t.length-2:t.length-1];
+function setPick(k,force){if(k===pick&&!force)return;pick=k;const[a,b]=L(TUBES[k]);$('info').innerHTML=`<b>${a}</b>${b}`;TUBES.forEach((t,i)=>{$('cap'+i).setAttribute('aria-pressed',i===k);$('cap'+i).setAttribute('aria-label',L(t)[0])})}
+function setLang(l){lang=l;document.documentElement.lang=l;try{localStorage.setItem('rp-lang',l)}catch{}
+ all('[data-en]').forEach(e=>e.innerHTML=e.dataset[l]);$('lhi').setAttribute('aria-pressed',l==='hi');$('len').setAttribute('aria-pressed',l==='en');
+ $('list').innerHTML=TESTS.map(t=>`<li style="--c:${t[0]}"><h3>${L(t)[0]}</h3><p>${L(t)[1]}</p><em>${L(t)[2]}</em></li>`).join('');
+ if(PHONE){$('ph').innerHTML=`<a href="tel:+91${PHONE}">+91 ${PHONE}</a>`;$('wa').hidden=false;$('wa').href='https://wa.me/91'+PHONE}
+ if(HOURS[l])$('hr').textContent=HOURS[l];setPick(Math.max(pick,0),true);onLang()}
+function setStory(n){ST=n;BG=PAL[n];for(const k of[0,2])$('go'+k).setAttribute('aria-pressed',k===n);all('[data-v]').forEach(e=>e.hidden=+e.dataset.v!==n);onLang()}
+$('go0').onclick=()=>setStory(0);$('go2').onclick=()=>setStory(2);
+$('lhi').onclick=()=>setLang('hi');$('len').onclick=()=>setLang('en');
+
+/* Scroll -> kaun sa stage, kitna aage */
+const secs=[0,1,2,3,4,5,6].map(i=>$('s'+i));let geo=[],vh=1;
+const measure=()=>{vh=secs[0].firstElementChild.offsetHeight;geo=secs.map(s=>[s.offsetTop,s.offsetHeight-vh])};
+function where(y){let i=0;for(let k=1;k<7;k++)if(y>geo[k][0]-vh)i=k;const e=i?cl((y-geo[i][0]+vh)/vh):1;return{i,e,f:cl((y-geo[i][0])/geo[i][1])}}
+TUBES.forEach((_,k)=>$('cap'+k).onclick=()=>scrollTo({top:geo[6][0]+geo[6][1]*(.04+.96*(k+.5)/N),behavior:calm?'auto':'smooth'}));
+function chrome(y){const w=where(y);secs.forEach((x,k)=>{const o=k===w.i-1&&!calm?1-sm(w.e,.08,.42):1;x.firstElementChild.style.opacity=o;x.firstElementChild.style.visibility=o<.02?'hidden':''});const end=y>$('tests').offsetTop-60;$('top').classList.toggle('lt',!end&&(w.i===4&&w.e>.5||w.i===5&&w.e<.5));$('top').classList.toggle('solid',end);$('bar').parentNode.hidden=end;$('bar').style.transform=`scaleY(${cl(y/(geo[6][0]+geo[6][1]))})`;setPick(w.i===6?Math.min(5,Math.floor(cl((w.f-.04)/.96)*N)):0)}
+
+/* ================= THREE.JS ================= */
+const T=window.THREE;
+function start(){
+ const R=new T.WebGLRenderer({canvas:$('gl'),antialias:true}),S=new T.Scene(),C=new T.PerspectiveCamera(30,1,.1,80);
+ R.setPixelRatio(Math.min(devicePixelRatio,1.7));S.background=new T.Color(BG[0]);
+ {const e=new T.Scene();e.background=new T.Color('#808080');for(const[x,y,z,w,h,b]of[[-6,3,5,2,9,9],[7,3,3,1.4,9,6],[0,9,0,9,9,3],[2,-6,3,8,3,1.4]]){const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(b,b,b),side:T.DoubleSide}));q.position.set(x,y,z);q.lookAt(0,0,0);e.add(q)}S.environment=new T.PMREMGenerator(R).fromScene(e,.02).texture}
+ const sun=new T.DirectionalLight('#fff3dc',1.9);sun.position.set(-4,7,8);S.add(sun);
+ const mat=(c,r=.4,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMapIntensity:.75,...o});
+ const add=(g,m,p,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+ const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return[c.getContext('2d'),t]};
+
+ /* --- Tube --- */
+ const glassP=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI/2;glassP.push(new T.Vector2(Math.max(Math.sin(a)*.33,.001),.33-Math.cos(a)*.33))}glassP.push(new T.Vector2(.33,3.05));
+ const gGlass=new T.LatheGeometry(glassP,40),gCyl=new T.CylinderGeometry(.275,.275,1,36).translate(0,.5,0),gHemi=new T.SphereGeometry(.275,32,14,0,TAU,Math.PI/2,Math.PI/2);
+ const gCap=new T.CylinderGeometry(.42,.44,.6,96,1);{const p=gCap.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(x,z),k=1-.045*(Math.sin(a*24)>0?1:0);p.setX(i,x*k);p.setZ(i,z*k)}gCap.computeVertexNormals()}
+ const gTop=new T.CylinderGeometry(.35,.41,.07,48),gBucket=new T.CylinderGeometry(.43,.4,1.35,36,1,true);
+ const edge=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,v;void main(){float k=pow(1.-abs(dot(normalize(n),normalize(v))),2.2);gl_FragColor=vec4(mix(vec3(1.),vec3(.34,.5,.6),k),.05+k*.6);}'});
+ const shine=mat('#000',.06,0,{transparent:true,blending:T.AdditiveBlending,depthWrite:false,envMapIntensity:.6});
+ const red=mat('#a00d1c',.25),serum=mat('#f3b93a',.2,0,{emissive:'#5a3500'}),gel=mat('#fff3d8',.6),steel=mat('#d5dadd',.25,.9,{side:T.DoubleSide});
+ // Label: mudne wali patti. bend 0 = seedhi, 1 = tube par lipti hui
+ const bendGeo=(w,h)=>new T.PlaneGeometry(w,h,1,24),bend=(g,w,h,R,k)=>{const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const a=(.5-uv.getY(i))*h,c=Math.max(k,.001)/R;p.setXYZ(i,Math.sin(a*c)/c,(uv.getX(i)-.5)*w,R-(1-Math.cos(a*c))/c)}p.needsUpdate=true;g.computeVertexNormals()};
+ const mBack=mat('#f4f1ea',.9,0,{side:T.BackSide}),labMat=t=>new T.MeshStandardMaterial({map:t,emissiveMap:t,emissive:'#fff',emissiveIntensity:.42,roughness:.8,envMapIntensity:.45});
+ const ADD=[['EDTA','CBC'],['CLOT','SERUM'],['GEL','SERUM'],['FLUORIDE','SUGAR'],['CITRATE','PT / INR'],['CITRATE','ESR']];
+ const makers=TUBES.map(()=>cv(512,300)),[lx,lt]=cv(640,384);
+ const drawMakers=()=>makers.forEach(([c,t],i)=>{c.fillStyle='#fff';c.fillRect(0,0,512,300);c.fillStyle=TUBES[i][0];c.fillRect(0,0,512,96);c.fillStyle=i===2?'#1d1a12':'#fff';c.font='800 66px "Baloo 2",sans-serif';c.textBaseline='middle';c.fillText(ADD[i][0],24,53);c.fillStyle='#1d1a12';c.font='800 92px "Baloo 2",sans-serif';c.fillText(ADD[i][1],24,180,464);c.fillRect(24,248,464,6);t.needsUpdate=true});
+ let lq=-1;const drawLabel=q=>{const c=lx,h=lang==='hi',ty=(t,a)=>(Intl.Segmenter?[...new Intl.Segmenter(h?'hi':'en').segment(t)].map(x=>x.segment):[...t]).slice(0,Math.round(cl(a)*24)).join('');c.fillStyle='#fff';c.fillRect(0,0,640,384);c.fillStyle='#b3121d';c.fillRect(0,0,640,74);c.fillStyle='#fff';c.textBaseline='middle';c.font='800 46px "Baloo 2",sans-serif';c.fillText(h?'राधा पैथोलॉजी':'Radha Pathology',22,42);
+  c.fillStyle='#1d1a12';c.font='700 38px Mukta,sans-serif';c.fillText(ty(h?'नाम: नमूना मरीज़':'Name: Sample Patient',q*2.4),22,114,600);c.fillText(ty(ST?(h?'जाँच: थायरॉइड':'Test: Thyroid'):(h?'जाँच: CBC':'Test: CBC'),q*2.4-.8),22,164,600);
+  let x=22,z=5;const end=22+596*cl(q*2.6-1.6);while(x<end-10){z=z*17%31;c.fillRect(x,198,3+z%8,160);x+=9+z%11}lt.needsUpdate=true};
+ const blobC=cv(128,128),gr=blobC[0].createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#000a');gr.addColorStop(1,'#0000');blobC[0].fillStyle=gr;blobC[0].fillRect(0,0,128,128);
+ const mBlob=new T.MeshBasicMaterial({map:blobC[1],transparent:true,opacity:.4,depthWrite:false}),gBlob=new T.PlaneGeometry(1.7,1.7).rotateX(-Math.PI/2);
+ const tubes=TUBES.map((t,i)=>{const g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';b.position.y=-1.72;g.add(b);S.add(g);const u={g,b};
+  u.hemi=add(gHemi,red,b,0,.31);u.red=add(gCyl,red,b,0,.31);u.gel=add(gCyl,gel,b);u.ser=add(gCyl,serum,b);
+  add(gGlass,edge,b).renderOrder=3;add(gGlass,shine,b).renderOrder=4;
+  {const g=bendGeo(1.3,.76);bend(g,1.3,.76,.337,1);u.lab=add(g,labMat(makers[i][1]),b,0,2.02);u.lab.add(new T.Mesh(g,mBack))}
+  u.cap=new T.Group();b.add(u.cap);const m=mat(t[0],.38);add(gCap,m,u.cap);add(gTop,m,u.cap,0,.335);
+  u.bk=add(gBucket,steel,b,0,.75);u.blob=add(gBlob,mBlob,S);u.blob.renderOrder=-2;return u});
+ const pg=bendGeo(1.5,.9),pat=new T.Mesh(pg,labMat(lt));pat.add(new T.Mesh(pg,mBack));
+
+ /* --- Title (tubes iske aage-peeche ghoomti hain) --- */
+ const titles=[0,1,2,3,4,5,6].map(i=>{const[c,t]=cv(1200,600),m=new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.03,toneMapped:false}),o=add(new T.PlaneGeometry(6,3),m,S);o.renderOrder=-1;return{c,t,m,o}});
+ const drawTitles=()=>titles.forEach(({c,t},i)=>{const ls=TITLE(i,lang==='hi').split('\n');c.clearRect(0,0,1200,600);c.fillStyle=i===4?'#fff':'#1d1a12';c.textAlign='center';c.textBaseline='middle';let z=ls.length>1?250:270;do{z-=6;c.font=`800 ${z}px "Baloo 2","Nirmala UI",sans-serif`}while(ls.some(l=>c.measureText(l).width>1120));titles[i].z=z;ls.forEach((l,k)=>c.fillText(l,600,318+(k-(ls.length-1)/2)*Math.min(z*1.02,250)));t.needsUpdate=true});
+
+ /* --- Scanner, tick --- */
+ const rubber=mat('#23272c',.5),scn=new T.Group();S.add(scn);{const g=new T.SphereGeometry(.5,32,20).scale(1.15,.5,.75);add(g,rubber,scn);add(new T.CylinderGeometry(.2,.25,1.3,30).rotateX(-.5),rubber,scn,0,.55,-.45);add(new T.BoxGeometry(.8,.1,.3),new T.MeshBasicMaterial({color:'#ff3b30'}),scn,0,-.2,.12)}
+ const fan=add(new T.BufferGeometry(),new T.MeshBasicMaterial({color:'#ff2a1f',transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}),S);fan.geometry.setAttribute('position',new T.Float32BufferAttribute([-.35,0,0,.35,0,0,1.02,-1,0,-.35,0,0,1.02,-1,0,-1.02,-1,0],3));fan.renderOrder=6;
+ const las=add(new T.BoxGeometry(2.05,.03,.02),new T.MeshBasicMaterial({color:'#ff2a1f'}),S);
+ const plate=(w,h,draw,W,H)=>{const[c,t]=cv(W,H),o=add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}),S);o.renderOrder=7;o.paint=()=>{c.clearRect(0,0,W,H);draw(c);t.needsUpdate=true};return o};
+ const tick=plate(.95,.95,c=>{c.fillStyle='#2f8f4e';c.beginPath();c.arc(80,80,74,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=17;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(46,83);c.lineTo(71,108);c.lineTo(116,56);c.stroke()},160,160);
+
+ /* --- Vacuum holder aur nali --- */
+ const vac=new T.Group();S.add(vac);
+ const holdM=mat('#cfe6f2',.15,0,{transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false});add(new T.CylinderGeometry(.62,.62,1.35,44,1,true),holdM,vac,0,.95).renderOrder=5;add(new T.TorusGeometry(.66,.055,14,50).rotateX(Math.PI/2),mat('#7fb7d4',.3),vac,0,.29);add(new T.CylinderGeometry(.17,.62,.24,44),mat('#7fb7d4',.3),vac,0,1.74);add(new T.CylinderGeometry(.13,.15,.22,30),mat('#2f8f4e',.4),vac,0,1.94);
+ const vc=new T.CatmullRomCurve3([[4.9,-2.6,.6],[3.3,-2,.5],[2.2,-1.5,.2],[1.95,0,0],[1.5,1.35,0],[.75,2.1,0],[.18,2.25,0],[0,2.02,0]].map(p=>new T.Vector3(...p)));
+ add(new T.TubeGeometry(vc,140,.085,14),edge,vac).renderOrder=3;const line=add(new T.TubeGeometry(vc,140,.052,10),red,vac);
+ const wing=new T.Shape();wing.moveTo(0,-.1);wing.bezierCurveTo(.2,-.3,.75,-.32,.8,0);wing.bezierCurveTo(.75,.32,.2,.3,0,.1);const wg0=new T.ExtrudeGeometry(wing,{depth:.05,bevelSize:.02,bevelThickness:.02,bevelSegments:2}),wp0=vc.getPointAt(.29),wt=vc.getTangentAt(.29),wings=new T.Group();for(const k of[1,-1]){const o=add(wg0,mat('#3fa66a',.4),wings);o.scale.x=k}add(new T.CylinderGeometry(.13,.13,.42,24),mat('#3fa66a',.4),wings);wings.position.copy(wp0);wings.rotation.z=Math.atan2(wt.y,wt.x)-Math.PI/2;vac.add(wings);
+ const jet=add(new T.CylinderGeometry(.035,.05,1,14).translate(0,-.5,0),red,S),mark=add(new T.TorusGeometry(.345,.012,8,50).rotateX(Math.PI/2),mat('#1d1a12',.6),S);
+
+ /* --- Centrifuge --- */
+ const rot=new T.Group();S.add(rot);const dark=mat('#2a2f36',.35,.55);
+ add(new T.CylinderGeometry(.75,2.05,.95,72),dark,rot,0,-1.0);add(new T.CylinderGeometry(2.2,2.2,.12,72),steel,rot,0,-1.52);add(new T.CylinderGeometry(.3,.36,.5,40),mat('#d8202c',.3),rot,0,-.3);add(new T.SphereGeometry(.3,30,16,0,TAU,0,Math.PI/2),mat('#d8202c',.3),rot,0,-.05);
+ for(let i=0;i<N;i++){const a=(i+.5)/N*TAU;add(new T.CylinderGeometry(.1,.1,.06,20),steel,rot,Math.sin(a)*1.45,-1.0+.0,Math.cos(a)*1.45).rotation.set(.9,a,0,'YXZ')}
+ const bowl=add(new T.LatheGeometry([[2.35,-1.75],[2.75,-1.5],[2.85,-.6],[3.02,-.5],[3.1,-.62],[3.05,-1.7],[2.4,-2]].map(p=>new T.Vector2(...p)),90),mat('#fffaf0',.35,0,{side:T.DoubleSide}),S);
+ const streak=[0,1,2,3,4].map(k=>add(new T.TorusGeometry(1.5+k*.28,.022,8,60,1.1+k*.25).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff',transparent:true,depthWrite:false}),S,0,-.25+k*.14));
+
+ /* --- Blood cells --- */
+ const cp=[];for(let k=0;k<=44;k++){const a=k<=22?k/22:(44-k)/22,y=.62*Math.sqrt(Math.max(0,1-a*a))*(.3+2*a*a-1.25*a**4);cp.push(new T.Vector2(Math.max(a,.001),k<=22?-y:y))}
+ let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,o3=new T.Object3D();
+ const wbcG=new T.IcosahedronGeometry(1,16);{const p=wbcG.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.05*(Math.sin(v.x*9)+Math.sin(v.y*10+1)+Math.sin(v.z*8+2));p.setXYZ(i,v.x*k,v.y*k,v.z*k)}wbcG.computeVertexNormals()}
+ const kinds=[[new T.LatheGeometry(cp,30),mat('#e0303c',.3),64,.2,0],[wbcG,mat('#efe4ff',.45),9,.31,-1.3],[new T.SphereGeometry(1,14,10).scale(1,.5,1),mat('#ffc94d',.4),18,.09,1.3]].map(([g,m,n,z,lane])=>{const I=new T.InstancedMesh(g,m,n);I.frustumCulled=false;S.add(I);return{I,z,lane,d:[...Array(n)].map((_,i)=>[(i+rnd()*.8)/n,rnd()*TAU,Math.sqrt(rnd()),rnd()*6,.85+rnd()*.3])}});
+ const cnt=new T.Group();S.add(cnt);const gate=add(new T.TorusGeometry(.5,.085,18,60).rotateY(Math.PI/2),mat('#d5dadd',.2,.9),cnt),glow=add(new T.CircleGeometry(.46,40).rotateY(Math.PI/2.6),new T.MeshBasicMaterial({color:'#8ff0ff',transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}),cnt);
+ const probe=new T.CatmullRomCurve3([[-2.75,-.3,-.2],[-2.75,1.25,-.2],[-2.35,1.7,-.1],[-1.8,1.3,0],[-1.5,.35,0],[-1.15,0,0]].map(p=>new T.Vector3(...p)));add(new T.TubeGeometry(probe,80,.06,12),steel,cnt);
+ const lane=[[1.3,'प्लेटलेट','Platelets'],[0,'लाल कोशिकाएँ','Red cells'],[-1.3,'सफ़ेद कोशिकाएँ','White cells']].map(([y,h,e])=>{const o=plate(1.7,.4,c=>{c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='700 52px "Baloo 2",sans-serif';c.fillText(lang==='hi'?h:e,204,50,400)},408,96);o.position.set(2.2,y-.52,.6);return o});
+ const pip=new T.Group();S.add(pip);add(new T.CylinderGeometry(.15,.035,.75,24).translate(0,.375,0),edge,pip).renderOrder=3;const pipL=add(new T.CylinderGeometry(.1,.03,.5,20).translate(0,.27,0),serum,pip);add(new T.CylinderGeometry(.2,.17,.95,30),mat('#e8edf0',.3),pip,0,1.2);add(new T.CylinderGeometry(.21,.21,.1,30),mat('#f0b21f',.4),pip,0,.85);
+ const cups=['T3','T4','TSH'].map((n,i)=>{const g=new T.Group();S.add(g);g.position.set(.15+i*1.05,-1.55,.4);add(new T.CylinderGeometry(.4,.34,1.15,40,1,true),edge,g,0,.58).renderOrder=3;add(new T.CylinderGeometry(.34,.34,.05,40),edge,g,0,.02);const m=new T.MeshBasicMaterial({color:'#f3b93a'}),l=add(new T.CylinderGeometry(.35,.31,1,40).translate(0,.5,0),m,g,0,.04),hz=add(new T.SphereGeometry(.85,28,20),new T.MeshBasicMaterial({color:'#58d9ff',transparent:true,opacity:0,depthWrite:false}),g,0,.45);const t=plate(.9,.4,c=>{c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='800 62px "Baloo 2",sans-serif';c.fillText(n,108,50)},216,96);t.position.set(g.position.x,-2.0,.4);return{g,m,l,hz,t}});
+
+ /* --- Report --- */
+ const [px,pt]=cv(640,800),paper=add(new T.BoxGeometry(3,3.75,.05),[0,1,2,3,4,5].map(k=>k===4?new T.MeshBasicMaterial({map:pt}):mat('#fffdf5',.85)),S);let shown=-1;
+ const RW={0:[['हीमोग्लोबिन','Haemoglobin',.42],['लाल कोशिकाएँ (RBC)','Red cells (RBC)',.55],['सफ़ेद कोशिकाएँ (WBC)','White cells (WBC)',.8],['प्लेटलेट','Platelets',.5],['हिमाटोक्रिट (HCT)','Haematocrit (HCT)',.47]],2:[['T3','T3',.5],['T4','T4',.44],['TSH','TSH',.8]]};
+ const drawPaper=q=>{const c=px,h=lang==='hi';c.fillStyle='#fffdf5';c.fillRect(0,0,640,800);c.fillStyle='#b3121d';c.fillRect(0,0,640,120);c.fillStyle='#fff';c.textBaseline='alphabetic';c.textAlign='left';c.font='800 54px "Baloo 2",sans-serif';c.fillText(h?'राधा पैथोलॉजी':'Radha Pathology',34,80);c.fillStyle='#6b6350';c.font='600 27px Mukta,sans-serif';c.fillText(h?'नमूना रिपोर्ट':'Sample report',34,168);c.textAlign='right';c.fillText(h?'हरा = सामान्य सीमा':'Green = normal range',606,168);c.textAlign='left';
+  RW[ST].forEach(([hn,en,v],i)=>{const n=h?hn:en;const k=sm(q*6-i);if(k<=0)return;const y=236+i*98;c.globalAlpha=k;c.fillStyle='#1d1a12';c.font='700 33px Mukta,sans-serif';c.fillText(n,34,y);c.fillStyle='#eadfbd';c.fillRect(34,y+18,572,18);c.fillStyle='#4d9e5b';c.fillRect(34+572*.3,y+18,572*.4,18);c.fillStyle=v>.7?'#b3121d':'#1d1a12';c.beginPath();c.arc(34+572*v*k,y+27,17,0,7);c.fill();c.globalAlpha=1});
+  const s=sm(q*6-5);if(s>0){c.save();c.translate(545,735);c.scale(s,s);c.fillStyle='#b3121d';c.beginPath();c.arc(0,0,44,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=10;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(-19,1);c.lineTo(-5,16);c.lineTo(21,-14);c.stroke();c.restore()}pt.needsUpdate=true};
+
+ /* --- Choreography. State: [R, angle, y, zShift, tilt, roll, scale, cap, fill, serum, spin, bucket, x, orbitSlope] --- */
+ let G=0,off=0;const FILL=.84,HP=Math.PI/2,proc=f=>cl((f-.03)/.9);
+ const sepOf=i=>i===1||i===2?1:0;
+ function pose(st,f,i,t){
+  const bob=calm?0:Math.sin(t*1.1+i*1.7)*.07,B=TAU*Math.ceil((G+1)/TAU),me=i===ST,p=proc(f);
+  if(st===0){const k=sm(f,.05,.8);return[2.8,mix(G,B,k),bob-.15+(me?sm(f,.65,1)*.5:0),0,-.1,.06,.74,0,FILL,sepOf(i),0,0,0,-1.45]}
+  if(st===6){const x=cl((f-.04)/.96)*N-.5,j=cl(Math.floor(x)+sm(x-Math.floor(x),.28,.72),0,5),d=Math.abs(((i-j+9)%6)-3),n=sm(1-d);return[2.5,B-(j-ST)*TAU/N,-.75+n*.25+bob*.5,-1.2,-.12*(1-n),0,.82+n*.5,0,FILL,sepOf(i),0,0,0,0]}
+  if(!me){const bal=ST===2&&i===1;if(st===3&&bal)return[1.5,B+TAU*6*sm(p)+Math.PI-(i-ST)/N*TAU,-.25,0,-.62,0,.8,0,FILL,0,.9,1,0,0];return[bal?1.5:6,B,bal?-3:-5,-1,0,0,.001,0,FILL,sepOf(i),0,0,0,0]}
+  const q=ST?1:0;
+  if(st===1)return[0,B,-.05-sm(p,.88,1)*.4,.9,0,-HP*(1-sm(p,.86,1)),1.35,0,0,0,TAU*sm(p,.5,.68),0,0,0];
+  if(st===2)return[0,B,mix(-2.3,-1,sm(p,0,.13))-sm(p,.9,1)*.7,0,0,0,1.2,0,FILL*sm(p,.36,.84),0,.95,0,0,0];
+  if(st===3)return q?[1.5,B+TAU*6*sm(p),-.25,0,-.62,0,.8,0,FILL,sm(p,.25,.8),.9,1,0,0]:[0,B,-.55,.4,0,-HP*(1-Math.cos(p*TAU*8)),1.22,0,FILL,0,.95,0,0,0];
+  if(st===4)return q?[0,B,-.75,0,0,0,.95,sm(p,0,.1),FILL-.1*sm(p,.17,.26),1,1.1,0,-2.1,0]:[0,B,-1.0,-.2,0,0,.82,0,FILL-.18*p,0,.95,0,-2.75,0];
+  return[0,B,-1+bob,.5,0,.08,.88,0,FILL,q,.4+p*TAU,0,-2.35,0]}
+ const ELEV=[.17,.03,.05,.05,.05,.07,.17];
+ const cA=new T.Color(),cB=new T.Color(),up=new T.Vector3(),W0=[0,0,0,0,0,0,0];
+ const tint=f=>{const x=cl((f-.04)/.96)*N-.5,a=cl(Math.floor(x),0,5),b=Math.min(5,a+1);return cB.set(TUBES[a][1]).lerp(cA.set(TUBES[b][1]),x<0?0:sm(x-a,.3,.7))};
+ const bgAt=(i,f)=>i<6?new T.Color(BG[i]):f<.04?tint(0).clone():tint(f).clone();
+
+ let sy=scrollY,t=0,dirty=true;
+ function frame(dt){
+  sy=calm?scrollY:sy+(scrollY-sy)*(1-Math.exp(-9*dt));if(Math.abs(scrollY-sy)>vh*4)sy=scrollY-Math.sign(scrollY-sy)*vh*4;
+  const{i:st,e,f}=where(sy),E=sm(e),mv=st>0&&e<1;if(st===0&&f<.01&&!calm)G+=dt*.32;off+=(ST-off)*(calm?1:1-Math.exp(-5*dt));
+  const w=W0.map((_,k)=>k===st?E:k===st-1?1-E:0),pf=k=>k===st?proc(f):k<st?1:0,one=ST===0?1:0,two=1-one;
+  S.background.copy(mv?bgAt(st-1,1).lerp(bgAt(st,0),sm(e,.12,.62)):bgAt(st,f));
+  const ez=k=>k===3&&two?.72:ELEV[k],el=mv?mix(ez(st-1),ez(st),E):ez(st);C.position.set(0,Math.sin(el)*15,Math.cos(el)*15);C.lookAt(0,0,0);C.updateMatrixWorld();up.set(0,1,0).applyQuaternion(C.quaternion);
+  // titles: har ek alag tareeke se aata hai
+  titles.forEach(({o,m,z},k)=>{const vis=k===st||k===st-1&&e<1;o.visible=vis;if(!vis)return;o.quaternion.copy(C.quaternion);let y=k?2.95:.35,s=k?.66*Math.min(1.35,264/z):1,a=1;const n=1-E;if(k===st&&k){a=sm(e,.4,.85);if(k===1)o.rotateX(-n*2.4);if(k===2)y+=n*2;if(k===3)o.rotateZ(n*2.6);if(k===4)s*=1+n*2;if(k===5)o.rotateY(n*3);if(k===6)s*=E}else if(k<st){y+=E*2.6;a=1-sm(e,.05,.5)}o.position.copy(up).multiplyScalar(y);o.scale.setScalar(Math.max(s,.01));m.opacity=a});
+  // tubes
+  tubes.forEach((u,i)=>{let q=pose(st,f,i,t);if(mv){const p=pose(st-1,1,i,t);q=q.map((v,z)=>mix(p[z],v,E))}
+   const[r,A,y0,z,tilt,roll,s,cap,fill,sep,spin,bk,xo,sl]=q,a=(i-off)/N*TAU*(r>.01?1:0)+A,y=y0+Math.cos(a)*sl;u.b.rotation.y=spin;u.g.visible=s>.02;u.g.position.set(Math.sin(a)*r+xo,y,Math.cos(a)*r+z);u.g.rotation.set(tilt,a,roll);u.g.scale.setScalar(s);
+   const H=1.95*fill,rh=mix(H,H*.48,sep),on=fill>.01,sh=(2.6-H)*sm(-Math.cos(roll),-.3,.9);u.hemi.visible=on&&sh<.16;u.red.visible=on;u.hemi.scale.y=cl(fill*8)*(1-cl(sh*6));u.red.position.y=.31+sh;u.red.scale.y=Math.max(rh,.001);
+   const gh=i===2?.13*sep:0;u.ser.visible=on&&sep>.02;u.gel.visible=u.ser.visible&&i===2;u.gel.position.y=.31+rh;u.gel.scale.y=Math.max(gh,.001);u.ser.position.y=.31+rh+gh;u.ser.scale.y=Math.max(H-rh-gh,.001);
+   u.cap.position.set(cap*1.05,3.2+Math.sin(cap*1.57)*.55-Math.max(0,cap-.7)*.9,0);u.cap.rotation.z=-cap*1.1;
+   u.bk.visible=bk>.02;u.bk.scale.setScalar(Math.max(bk,.01));
+   u.blob.visible=s>.02&&y>-3&&w[4]<.6;u.blob.position.set(u.g.position.x,-2.8+Math.min(0,y)*.2,u.g.position.z);u.blob.scale.setScalar(s*(1-bk*.98))});
+  const me=tubes[ST],gp=me.g.position;
+  // 1. label chhapna, chipakna, scan
+  {const p=pf(1),in1=st>=1&&st<6||st===6&&e<1;pat.visible=in1;if(in1){if(pat.parent!==me.b)me.b.add(pat);const q=Math.round(sm(p,0,.32)*48)/48;if(q!==lq){lq=q;drawLabel(q)}const a=st===1?E:1,go=sm(p,.33,.5),bn=sm(p,.41,.52);bend(pg,1.5,.9,.352,bn);pat.position.set(1.32*(1-go)+(1-a)*3,2.02,(1-go)*.5);pat.scale.setScalar(mix(1.55,1,go)*(st===6?1-E:sm(a,.6,1))||.001)}
+   const v=w[1]*sm(p,.62,.7)*(1-sm(p,.84,.9)),on=v>.02;scn.visible=on;scn.rotation.z=Math.PI;scn.position.set(gp.x+.41,mix(-5,-2.05,v),1.5);const b=st===1&&p>.69&&p<.84,h=gp.y+.3*Math.cos((p-.69)/.15*TAU*1.5);fan.visible=las.visible=b;las.position.set(.41,h,1.42);fan.position.set(.41,-1.82,1.5);fan.scale.y=-1.82-h;
+   tick.scale.setScalar(Math.max(.001,w[1]*sm(p,.79,.86)));tick.visible=w[1]>.02&&p>.79;tick.position.set(2.1,1.25,1.6)}
+  // 2. vacuum se khoon
+  {const p=pf(2),k=w[2];vac.visible=k>.02;vac.position.set(mix(5,0,k),mix(1,0,k),0);line.geometry.setDrawRange(0,Math.floor(140*sm(p,.14,.35))*60);line.visible=p>.14;const j=st===2&&p>.34&&p<.87,top=gp.y+1.2*1.17,lv=gp.y+1.2*(.31+1.95*FILL*sm(p,.36,.84)-1.72);jet.visible=j;jet.position.set(gp.x,top,gp.z);jet.scale.set(1+Math.sin(t*20)*.12,Math.max(top-lv,.01),1);mark.visible=k>.5&&st===2;mark.position.set(gp.x,gp.y+1.2*(.31+1.95*FILL-1.72),gp.z);mark.scale.setScalar(1.2)}
+  // 3a. CBC: ulta-seedha
+  if(one&&st===3)$('cnt').textContent=Math.min(8,Math.floor(pf(3)*8+.02))+' / 8';
+  // centrifuge
+  {const k=w[3]*two,ang=pose(3,st===3?f:st>3?1:0,2,t)[1];rot.visible=bowl.visible=k>.01;const s=Math.max(k,.001);rot.scale.setScalar(s);bowl.scale.setScalar(s);rot.position.y=bowl.position.y=-(1-k)*3;rot.rotation.y=ang;const p=pf(3),v=k*sm(p,.12,.35)*(1-sm(p,.75,.95));streak.forEach((o,i)=>{o.visible=v>.02;o.rotation.y=ang*1.25+i*1.9;o.material.opacity=v*.75})}
+  // 4a. ginti
+  {const p=pf(4),k=w[4]*one,on=k>.02;cnt.visible=on;cnt.scale.setScalar(Math.max(k,.001));glow.material.opacity=.3+(calm?0:Math.sin(t*9)*.12);kinds.forEach(({I,z,lane:ly,d},n)=>{I.visible=on;if(!on)return;d.forEach(([u0,a,r,ro,sc],i)=>{const u=(u0+(calm?0:t*.05)+p*1.3)%1,x=mix(-1.15,3,u),pre=x<0,b=pre?Math.sin(cl((x+1.15)/1.15)*Math.PI)*.62:sm(x,.1,1.4)*(n===0?.42:n===1?.12:.3),y=pre?0:ly*sm(x,.05,1.3);o3.position.set(x*k,(y+Math.cos(a)*r*b)*k,Math.sin(a)*r*b);o3.rotation.set(ro+t*.8,ro*2+x,0);o3.scale.setScalar(z*sc*k*sm(u,0,.05)*(1-sm(u,.93,1))+.0001);o3.updateMatrix();I.setMatrixAt(i,o3.matrix)});I.instanceMatrix.needsUpdate=true});lane.forEach((o,i)=>{o.visible=on;o.material.opacity=k*sm(p,.04+i*.04,.14+i*.04)})}
+  // 4b. hormone
+  {const p=pf(4),k=w[4]*two,on=k>.02,K=[[0,-2.1,1.0],[.1,-2.1,1.0],[.17,-2.1,-.35],[.26,-2.1,-.35],[.34,-2.1,.95],[.42,.15,.0],[.48,.15,0],[.54,1.2,0],[.6,1.2,0],[.66,2.25,0],[.72,2.25,0],[.82,2.25,.6],[1,2.25,.6]];pip.visible=on;let j=0;while(j<K.length-2&&p>K[j+1][0])j++;const h=sm(p,K[j][0],K[j+1][0]);pip.position.set(mix(K[j][1],K[j+1][1],h),mix(K[j][2],K[j+1][2],h)+(1-k)*5,j<5?0:.4);pipL.visible=p>.18&&p<.73;pipL.scale.y=Math.max(.01,sm(p,.17,.26)-(sm(p,.42,.48)+sm(p,.54,.6)+sm(p,.66,.72))/3);
+   cups.forEach((c,i)=>{c.g.visible=c.t.visible=on;c.g.scale.setScalar(Math.max(k,.001));c.t.material.opacity=k;const fl=sm(p,.42+i*.12,.49+i*.12),g=sm(p,.76+i*.04,.9+i*.04)*[.75,.6,1][i];c.l.visible=fl>.01;c.l.scale.y=Math.max(.6*fl,.01);c.m.color.set('#f3b93a').lerp(cA.set('#a5f1ff'),g);c.hz.material.opacity=g*(.2+(calm?0:Math.sin(t*3+i)*.03))})}
+  // report
+  {const p=pf(5),k=w[5];paper.visible=k>.01;paper.position.set(.55,mix(-6,-.45,k),.2);paper.rotation.set(-.08,(1-k)*TAU*.9+(calm?0:Math.sin(t*.8)*.09),0);paper.scale.setScalar(mix(.4,1.06,k));const q=Math.round(sm(p,.02,.9)*60)/60;if(paper.visible&&q!==shown){shown=q;drawPaper(q)}}
+  R.render(S,C)}
+ function fit(){const W=innerWidth,H=$('gl').clientHeight,m=W<=760,cx=m?W*.49:W*.655,rw=m?W:W*.66,rh=m?vh*.6:vh-70,cy=m?58+rh/2:66+rh/2,u=Math.min(rw/(m?6.9:7),rh/7.5);R.setSize(W,H,false);C.aspect=W/H;C.fov=T.MathUtils.radToDeg(2*Math.atan(H/u/2/15));C.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);dirty=true}
+ const repaint=()=>{drawTitles();drawMakers();lq=shown=-1;[tick,...lane,...cups.map(c=>c.t)].forEach(o=>o.paint());dirty=true};
+ onLang=repaint;repaint();fit();
+ Promise.all(['800 40px "Baloo 2"','700 30px Mukta'].map(x=>document.fonts.load(x,'राधा Radha'))).then(repaint).catch(()=>{});
+ let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth!==lw||Math.abs(innerHeight-lh)>140){lw=innerWidth;lh=innerHeight;measure();fit()}});
+ addEventListener('scroll',()=>dirty=true,{passive:true});
+ const ck=new T.Clock();(function loop(){requestAnimationFrame(loop);const dt=Math.min(ck.getDelta(),.05);if(scrollY>$('tests').offsetTop+20||(calm&&!dirty))return;t+=calm?0:dt;frame(dt);dirty=false})();
+}
+measure();setLang(lang);
+document.body.classList.add('gl');
+setStory(0);try{start()}catch(err){console.warn(err);document.body.classList.remove('gl');$('gl').hidden=true;secs.forEach((s,i)=>{s.style.height='auto';s.style.background=BG[i]||'#cdb0f3';s.firstElementChild.style.height='70vh'});measure();TUBES.forEach((_,k)=>$('cap'+k).onclick=()=>setPick(k))}
+const onS=()=>chrome(scrollY);addEventListener('scroll',onS,{passive:true});addEventListener('resize',()=>{measure();onS()});onS();
+}
+</script>
+</body>
+</html>
